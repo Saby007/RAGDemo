@@ -1,0 +1,43 @@
+# API Test Commands
+
+## Health Check
+curl http://localhost:8000/health
+
+## Chat (Non-Streaming)
+# First message - creates new session
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d "{\"query\": \"What is retrieval-augmented generation?\"}"
+
+# Follow-up message with session ID (replace SESSION_ID with actual ID from response)
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d "{\"query\": \"Can you explain it in simpler terms?\", \"session_id\": \"SESSION_ID\"}"
+
+## Chat (Streaming)
+# Streaming response with Server-Sent Events
+curl -N -X POST http://localhost:8000/chat/stream \
+  -H "Content-Type: application/json" \
+  -d "{\"query\": \"Explain hybrid search in detail\"}"
+
+# Streaming with session ID for context
+curl -N -X POST http://localhost:8000/chat/stream \
+  -H "Content-Type: application/json" \
+  -d "{\"query\": \"Tell me more about that\", \"session_id\": \"SESSION_ID\"}"
+
+## Clear Session
+curl -X DELETE http://localhost:8000/session/SESSION_ID
+
+## PowerShell Examples
+
+# Chat request
+Invoke-RestMethod -Uri "http://localhost:8000/chat" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"query": "What is RAG?"}'
+
+# With session
+Invoke-RestMethod -Uri "http://localhost:8000/chat" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"query": "Tell me more", "session_id": "your-session-id-here"}'
